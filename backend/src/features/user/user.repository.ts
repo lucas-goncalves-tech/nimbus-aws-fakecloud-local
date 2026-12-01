@@ -1,4 +1,5 @@
 import { desc, eq, like, or, sql } from "drizzle-orm";
+import { logRepositoryError } from "../../shared/logging/log-repository-error";
 import { DataBase } from "../../db";
 import { users } from "../../db/schema";
 import {
@@ -32,7 +33,7 @@ export class UserRepository {
         .orderBy(desc(users.created))
         .all();
     } catch (err) {
-      console.error("Erro ao buscar usuários:", err);
+      logRepositoryError("Erro ao buscar usuários:", err);
       throw err;
     }
   }
@@ -42,7 +43,7 @@ export class UserRepository {
       const result = this.db.connection.select().from(users).where(eq(users[key], value)).get();
       return result ?? null;
     } catch (err) {
-      console.error(`Erro ao buscar usuário por ${key}:`, err);
+      logRepositoryError(`Erro ao buscar usuário por ${key}:`, err);
       throw err;
     }
   }
@@ -62,7 +63,7 @@ export class UserRepository {
         .get();
       return result ?? null;
     } catch (err) {
-      console.error(`Erro ao buscar informações de sessão do usuário:`, err);
+      logRepositoryError(`Erro ao buscar informações de sessão do usuário:`, err);
       throw err;
     }
   }
@@ -81,7 +82,7 @@ export class UserRepository {
         .get();
       return result ?? null;
     } catch (err) {
-      console.error("Erro ao criar usuário:", err);
+      logRepositoryError("Erro ao criar usuário:", err);
       throw err;
     }
   }
@@ -90,7 +91,7 @@ export class UserRepository {
     try {
       await this.db.connection.update(users).set(userData).where(eq(users.id, userId)).execute();
     } catch (err) {
-      console.error(`Erro ao atualizar usuário:`, err);
+      logRepositoryError(`Erro ao atualizar usuário:`, err);
       throw err;
     }
   }
@@ -99,7 +100,7 @@ export class UserRepository {
     try {
       await this.db.connection.update(users).set(userData).where(eq(users.id, userId)).execute();
     } catch (err) {
-      console.error(`Erro ao atualizar usuário:`, err);
+      logRepositoryError(`Erro ao atualizar usuário:`, err);
       throw err;
     }
   }
@@ -116,7 +117,7 @@ export class UserRepository {
         })
         .get();
     } catch (err) {
-      console.error(`Erro ao alterar status do usuário:`, err);
+      logRepositoryError(`Erro ao alterar status do usuário:`, err);
       throw err;
     }
   }
@@ -125,7 +126,7 @@ export class UserRepository {
     try {
       await this.db.connection.delete(users).where(eq(users.id, userId)).execute();
     } catch (err) {
-      console.error(`Erro ao deletar usuário:`, err);
+      logRepositoryError(`Erro ao deletar usuário:`, err);
       throw err;
     }
   }

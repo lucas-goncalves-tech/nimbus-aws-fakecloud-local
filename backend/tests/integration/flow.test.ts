@@ -17,8 +17,7 @@ import { describe, expect, it } from "vitest";
 import { handler } from "../../lambda/index";
 import { fileEventSchema } from "../../src/features/files/file-event.dto";
 
-const describeIntegration =
-  process.env.RUN_INTEGRATION === "1" ? describe : describe.skip;
+const describeIntegration = process.env.RUN_INTEGRATION === "1" ? describe : describe.skip;
 
 function clients() {
   const config = {
@@ -76,7 +75,9 @@ describeIntegration("fluxo S3 -> SQS -> Lambda -> DynamoDB", () => {
       })
     );
 
-    await sqs.send(new SendMessageCommand({ QueueUrl: queueUrl, MessageBody: JSON.stringify(event) }));
+    await sqs.send(
+      new SendMessageCommand({ QueueUrl: queueUrl, MessageBody: JSON.stringify(event) })
+    );
 
     const received = await sqs.send(
       new ReceiveMessageCommand({ QueueUrl: queueUrl, MaxNumberOfMessages: 10, WaitTimeSeconds: 3 })

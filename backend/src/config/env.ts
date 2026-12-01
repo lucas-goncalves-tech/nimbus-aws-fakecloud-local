@@ -29,7 +29,7 @@ const envSchema = z.object({
   SQS_QUEUE_URL: z.string().min(1),
   DYNAMODB_TABLE: z.string().min(1),
   S3_KEY_PREFIX: z.string().min(1).default("uploads"),
-  S3_USE_MULTIPART: z.enum(["true", "false"]).default("true"),
+  S3_USE_MULTIPART: z.enum(["true", "false"]).default("false"),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -52,8 +52,7 @@ function assertLocalEndpoint(rawUrl: string, nodeEnv: Env["NODE_ENV"]): void {
 
   const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   const isLocal = LOCAL_HOSTS.has(host);
-  const isContainerDev =
-    nodeEnv !== "production" && CONTAINER_HOSTS.has(host);
+  const isContainerDev = nodeEnv !== "production" && CONTAINER_HOSTS.has(host);
 
   if (!isLocal && !isContainerDev) {
     throw new Error(

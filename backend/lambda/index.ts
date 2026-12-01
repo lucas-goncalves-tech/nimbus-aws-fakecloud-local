@@ -1,5 +1,5 @@
 import { fileEventSchema } from "./event.schema";
-import { AlreadyProcessedError, DynamoFileRecordRepository, type FileRecordRepository } from "./repository";
+import { DynamoFileRecordRepository, type FileRecordRepository } from "./repository";
 
 export interface SqsRecordLike {
   messageId: string;
@@ -34,9 +34,10 @@ export function createHandler(repository: FileRecordRepository) {
         const parsed = fileEventSchema.safeParse(payload);
         if (!parsed.success) throw new Error("Payload fora do contrato");
 
-        await repository.markProcessed(parsed.data.fileId);
-      } catch (error) {
-        if (error instanceof AlreadyProcessedError) continue;
+        const outcome = await repository.markProcessed(parsed.data.fileId);
+        // Reentrega da SQS com registro ja PROCESSED e sucesso, sem duplicata.
+        if (outcome === "already_processed") continue;
+      } catch {
         batchItemFailures.push({ itemIdentifier: record.messageId });
       }
     }

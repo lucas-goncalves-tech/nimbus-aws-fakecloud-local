@@ -4,6 +4,7 @@ import { SqsService } from "../../shared/aws/sqs.service";
 import { UploadService, type UploadedFile } from "../upload/upload.service";
 import { fileEventSchema, type FileEvent } from "./file-event.dto";
 import { FileRepository } from "./file.repository";
+import { logger } from "../../shared/logging/logger";
 
 /**
  * Orquestra o fluxo Nimbus: S3 -> registro PENDING no DynamoDB -> mensagem
@@ -30,13 +31,25 @@ export class FileService {
       uploadedAt: new Date().toISOString(),
     });
 
-    await this.repository.createPending(event);
-
+    let pendingCreated = false;
     try {
+      await this.repository.createPending(event);
+      pendingCreated = true;
       await this.events.publish(event);
     } catch (error) {
-      // Evita objeto orfao sem rastro: o registro mostra a falha de publicacao.
-      await this.repository.markFailed(event.fileId, "FALHA_PUBLICACAO_SQS");
+      // Compensacao: sem publicacao nao deve sobrar objeto ou registro PENDING.
+      try {
+        if (pendingCreated) {
+          await this.repository.markFailed(event.fileId, "FALHA_PUBLICACAO_SQS");
+        }
+        await this.uploadService.rm(uploaded.key);
+      } catch (cleanupError) {
+        logger.error("upload_cleanup_failed", {
+          fileId: event.fileId,
+          name: cleanupError instanceof Error ? cleanupError.name : "Error",
+          message: cleanupError instanceof Error ? cleanupError.message : String(cleanupError),
+        });
+      }
       throw error;
     }
 

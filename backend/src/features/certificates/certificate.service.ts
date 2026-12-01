@@ -12,8 +12,8 @@ export class CertificatesService {
     }));
   }
 
-  async findCertificateById(certificateId: string) {
-    const result = await this.certificateRepository.findCertificateById(certificateId);
+  async findCertificateById(certificateId: string, userId: string) {
+    const result = await this.certificateRepository.findCertificateById(certificateId, userId);
     if (!result) {
       throw new NotfoundError("Certificado nao encontrado");
     }

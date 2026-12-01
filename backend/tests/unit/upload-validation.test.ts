@@ -3,8 +3,12 @@ import { pipeline } from "node:stream/promises";
 import { describe, expect, it } from "vitest";
 import { createFileValidationTransform } from "../../src/features/upload/upload.service";
 
-async function run(bytes: Buffer, maxBytes: number, allowed: string[]) {
-  const { validator, getContentType, getSize } = createFileValidationTransform(maxBytes, allowed);
+async function run(bytes: Buffer, maxBytes: number, allowed: string[], expected?: string) {
+  const { validator, getContentType, getSize } = createFileValidationTransform(
+    maxBytes,
+    allowed,
+    expected
+  );
   const chunks: Buffer[] = [];
   const collector = new Writable({
     write(chunk: Buffer, _enc, next) {
@@ -34,7 +38,23 @@ describe("validacao de upload", () => {
   });
 
   it("rejeita tipo nao permitido", async () => {
-    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...Buffer.alloc(5000)]);
+    const png = Buffer.from([
+      0x89,
+      0x50,
+      0x4e,
+      0x47,
+      0x0d,
+      0x0a,
+      0x1a,
+      0x0a,
+      ...Buffer.alloc(5000),
+    ]);
     await expect(run(png, 1024 * 1024, ["video/mp4"])).rejects.toThrow(/Somente/);
+  });
+
+  it("rejeita extensao que nao corresponde ao conteudo detectado", async () => {
+    await expect(run(mp4Like(), 1024 * 1024, ["video/mp4"], "video/webm")).rejects.toThrow(
+      /Extensao do arquivo/
+    );
   });
 });

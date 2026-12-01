@@ -7,6 +7,8 @@ services:
       - "127.0.0.1:3333:3333"
     env_file:
       - .env
+    # O volume SQLite e efemero: aplica migrations e seed antes de subir a API.
+    command: sh -c "npm run db:migrate && npm run db:seed && npm run dev"
     environment:
       # O FakeCloud publica a porta no host; de dentro do container usamos
       # host.docker.internal (adicionado a allowed-list em src/config/env.ts).

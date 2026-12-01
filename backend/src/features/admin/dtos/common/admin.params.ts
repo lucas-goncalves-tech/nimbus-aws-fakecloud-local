@@ -5,4 +5,3 @@ export const userIdParamsSchema = z.strictObject({
 });
 
 export type UserIdParamsSchema = z.infer<typeof userIdParamsSchema>;
-

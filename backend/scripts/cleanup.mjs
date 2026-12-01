@@ -4,11 +4,7 @@
  */
 import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import {
-  DeleteCommand,
-  DynamoDBDocumentClient,
-  ScanCommand,
-} from "@aws-sdk/lib-dynamodb";
+import { DeleteCommand, DynamoDBDocumentClient, ScanCommand } from "@aws-sdk/lib-dynamodb";
 
 const config = {
   region: process.env.AWS_REGION ?? "us-east-1",
@@ -50,9 +46,7 @@ do {
     })
   );
   for (const item of scanned.Items ?? []) {
-    await dynamo.send(
-      new DeleteCommand({ TableName: table, Key: { pk: item.pk, sk: item.sk } })
-    );
+    await dynamo.send(new DeleteCommand({ TableName: table, Key: { pk: item.pk, sk: item.sk } }));
     console.log(`registro removido: ${item.pk}`);
   }
   lastKey = scanned.LastEvaluatedKey;

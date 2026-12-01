@@ -123,10 +123,12 @@ class App {
   }
 
   private init() {
+    // Middlewares primeiro: health, docs e rotas tambem recebem requestId,
+    // CORS/helmet e rate limit.
+    this.middlewares();
     this.jobs();
     this.health();
     this.docs();
-    this.middlewares();
     this.routes();
     this.handlers();
   }

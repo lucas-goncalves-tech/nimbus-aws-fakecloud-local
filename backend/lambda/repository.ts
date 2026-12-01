@@ -2,16 +2,12 @@ import { ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { getClient, getTableName } from "./config";
 
-export class AlreadyProcessedError extends Error {
-  constructor() {
-    super("Registro ja processado");
-  }
-}
-
 function isConditionalFailure(error: unknown): boolean {
   return (
     error instanceof ConditionalCheckFailedException ||
-    (typeof error === "object" && error !== null && "name" in error &&
+    (typeof error === "object" &&
+      error !== null &&
+      "name" in error &&
       error.name === "ConditionalCheckFailedException")
   );
 }

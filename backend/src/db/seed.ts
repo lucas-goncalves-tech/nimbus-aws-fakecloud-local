@@ -1,10 +1,13 @@
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import DatabaseDriver from "better-sqlite3";
 import * as schema from "./schema";
+import { ensureSqliteDirectory } from "./ensure-directory";
 import { envCheck } from "../shared/helper/env-check.helper";
 import { CryptoService } from "../shared/security/crypto-service.security";
 
-const sqlite = new DatabaseDriver(envCheck().DB_FILE_NAME);
+const dbFileName = envCheck().DB_FILE_NAME;
+ensureSqliteDirectory(dbFileName);
+const sqlite = new DatabaseDriver(dbFileName);
 sqlite.pragma("foreign_keys = ON");
 const db = drizzle(sqlite, { schema });
 

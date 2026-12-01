@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { logRepositoryError } from "../../shared/logging/log-repository-error";
 import { DataBase } from "../../db";
 import { certificates } from "../../db/schema";
 import { certificatesFull } from "../../db/schema/views.schema";
@@ -15,7 +16,7 @@ export class CertificateRepository {
         .returning({ id: certificates.id })
         .get();
     } catch (error) {
-      console.error("Error ao criar certificado", error);
+      logRepositoryError("Error ao criar certificado", error);
       throw error;
     }
   }
@@ -28,20 +29,20 @@ export class CertificateRepository {
         .where(eq(certificatesFull.userId, userId))
         .all();
     } catch (error) {
-      console.error("Error ao buscar certificados", error);
+      logRepositoryError("Error ao buscar certificados", error);
       throw error;
     }
   }
 
-  async findCertificateById(certificateId: string) {
+  async findCertificateById(certificateId: string, userId: string) {
     try {
       return this.db.connection
         .select()
         .from(certificatesFull)
-        .where(eq(certificatesFull.id, certificateId))
+        .where(and(eq(certificatesFull.id, certificateId), eq(certificatesFull.userId, userId)))
         .get();
     } catch (error) {
-      console.error("Error ao buscar certificado", error);
+      logRepositoryError("Error ao buscar certificado", error);
       throw error;
     }
   }
@@ -54,7 +55,7 @@ export class CertificateRepository {
         .returning({ id: certificates.id })
         .get();
     } catch (error) {
-      console.error("Error ao deletar certificado", error);
+      logRepositoryError("Error ao deletar certificado", error);
       throw error;
     }
   }

@@ -59,20 +59,20 @@ curl http://localhost:3333/ready    # { "status": "ready", "checks": {...} }
 
 ## Endpoints principais
 
-| Metodo | Rota | Auth | Descricao |
-|---|---|---|---|
-| GET | `/health` | não | Liveness |
-| GET | `/ready` | não | S3, SQS e DynamoDB |
-| POST | `/api/v1/auth/login` | não | Retorna `{ token }` (Bearer) |
-| POST | `/api/v1/admin/lessons/upload-video` | ADMIN | Envia `application/octet-stream` + header `x-filename`; grava no S3, publica na SQS |
-| GET | `/api/v1/files/:id` | sim | Status do processamento |
-| GET | `/api-docs` | não | OpenAPI/Scalar |
+| Metodo | Rota                                 | Auth  | Descricao                                                                           |
+| ------ | ------------------------------------ | ----- | ----------------------------------------------------------------------------------- |
+| GET    | `/health`                            | não   | Liveness                                                                            |
+| GET    | `/ready`                             | não   | S3, SQS e DynamoDB                                                                  |
+| POST   | `/api/v1/auth/login`                 | não   | Retorna `{ token }` (Bearer)                                                        |
+| POST   | `/api/v1/admin/lessons/upload-video` | ADMIN | Envia `application/octet-stream` + header `x-filename`; grava no S3, publica na SQS |
+| GET    | `/api/v1/files/:id`                  | sim   | Status do processamento                                                             |
+| GET    | `/api-docs`                          | não   | OpenAPI/Scalar                                                                      |
 
 O token é aceito **somente** em `Authorization: Bearer <token>`. Nunca na query string.
 
 ## Variáveis de ambiente
 
-Ver `.env.example`. As obrigatórias para o fluxo: `AWS_ENDPOINT_URL`, `S3_BUCKET`, `SQS_QUEUE_URL`, `DYNAMODB_TABLE`. Credenciais são fictícias (`test`/`test`). `S3_USE_MULTIPART=false` usa `PutObject` simples, útil se o emulador não suportar multipart.
+Ver `.env.example`. As obrigatórias para o fluxo: `AWS_ENDPOINT_URL`, `S3_BUCKET`, `SQS_QUEUE_URL`, `DYNAMODB_TABLE`. Credenciais são fictícias (`test`/`test`). `S3_USE_MULTIPART` é `false` por padrão (`PutObject` simples); só mude para `true` se o emulador suportar multipart.
 
 ## Lambda
 

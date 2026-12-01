@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileEventSchema } from "../../src/features/files/file-event.dto";
+import { fileEventSchema, MAX_FILE_EVENT_BYTES } from "../../src/features/files/file-event.dto";
 
 const valid = {
   version: 1,
@@ -23,6 +23,12 @@ describe("fileEventSchema", () => {
 
   it("rejeita tamanho negativo", () => {
     expect(fileEventSchema.safeParse({ ...valid, size: -1 }).success).toBe(false);
+  });
+
+  it("rejeita tamanho acima do limite de upload", () => {
+    expect(fileEventSchema.safeParse({ ...valid, size: MAX_FILE_EVENT_BYTES + 1 }).success).toBe(
+      false
+    );
   });
 
   it("rejeita payload sem fileId", () => {

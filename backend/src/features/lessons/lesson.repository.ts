@@ -1,4 +1,5 @@
 import { and, asc, eq, getTableColumns } from "drizzle-orm";
+import { logRepositoryError } from "../../shared/logging/log-repository-error";
 import { DataBase } from "../../db";
 import { courses, lessons, lessonsCompleted } from "../../db/schema";
 import { ICreateLessonInput, IUpdateLessonInput } from "./interface/lesson.interface";
@@ -18,7 +19,7 @@ export class LessonRepository {
         })
         .get();
     } catch (error) {
-      console.error("Error ao criar nova aula", error);
+      logRepositoryError("Error ao criar nova aula", error);
       throw error;
     }
   }
@@ -32,7 +33,7 @@ export class LessonRepository {
         .returning()
         .get();
     } catch (error) {
-      console.error("Error ao criar nova aula", error);
+      logRepositoryError("Error ao criar nova aula", error);
       throw error;
     }
   }
@@ -44,7 +45,7 @@ export class LessonRepository {
         .where(and(eq(lessons.id, lessonId), eq(lessons.courseId, courseId)))
         .execute();
     } catch (error) {
-      console.error("Error ao criar nova aula", error);
+      logRepositoryError("Error ao criar nova aula", error);
       throw error;
     }
   }
@@ -62,7 +63,7 @@ export class LessonRepository {
         .orderBy(asc(lessons.order))
         .all();
     } catch (error) {
-      console.error("Error ao buscar aulas por curso", error);
+      logRepositoryError("Error ao buscar aulas por curso", error);
       throw error;
     }
   }
@@ -85,7 +86,7 @@ export class LessonRepository {
         .orderBy(asc(lessonsUserProgress.order))
         .all();
     } catch (error) {
-      console.error("Error ao buscar aulas por curso", error);
+      logRepositoryError("Error ao buscar aulas por curso", error);
       throw error;
     }
   }
@@ -99,7 +100,7 @@ export class LessonRepository {
         .where(and(eq(lessons.slug, lessonSlug), eq(courses.slug, courseSlug)))
         .get();
     } catch (error) {
-      console.error("Error ao buscar aula por slug", error);
+      logRepositoryError("Error ao buscar aula por slug", error);
       throw error;
     }
   }
@@ -119,7 +120,7 @@ export class LessonRepository {
         .get();
       return result?.completed;
     } catch (error) {
-      console.error("Error ao buscar aulas completadas", error);
+      logRepositoryError("Error ao buscar aulas completadas", error);
       throw error;
     }
   }
@@ -133,7 +134,7 @@ export class LessonRepository {
         .returning()
         .get();
     } catch (error) {
-      console.error("Error ao completar aula", error);
+      logRepositoryError("Error ao completar aula", error);
       throw error;
     }
   }
@@ -152,7 +153,7 @@ export class LessonRepository {
         .all();
       return result;
     } catch (error) {
-      console.error("Error ao buscar aula por slug", error);
+      logRepositoryError("Error ao buscar aula por slug", error);
       throw error;
     }
   }
@@ -171,7 +172,7 @@ export class LessonRepository {
         .all();
       return result;
     } catch (error) {
-      console.error("Error ao buscar progresso de aulas", error);
+      logRepositoryError("Error ao buscar progresso de aulas", error);
       throw error;
     }
   }
@@ -184,7 +185,7 @@ export class LessonRepository {
         .returning()
         .get();
     } catch (error) {
-      console.error("Error ao resetar curso", error);
+      logRepositoryError("Error ao resetar curso", error);
       throw error;
     }
   }

@@ -14,8 +14,9 @@ import type { Request, Response } from "express";
 import { envCheck } from "../../shared/helper/env-check.helper";
 import { s3Client } from "../../shared/aws/clients";
 import { BadRequestError } from "../../shared/errors/bad-request.error";
+import { MAX_FILE_EVENT_BYTES } from "../files/file-event.dto";
 
-export const MAX_BYTES_VIDEO = 500 * 1024 * 1024;
+export const MAX_BYTES_VIDEO = MAX_FILE_EVENT_BYTES;
 export const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm"];
 
 export interface UploadedFile {
@@ -34,11 +35,22 @@ export interface UploadedFile {
  */
 export function createFileValidationTransform(
   maxBytes = MAX_BYTES_VIDEO,
-  allowedTypes: readonly string[] = ALLOWED_VIDEO_TYPES
+  allowedTypes: readonly string[] = ALLOWED_VIDEO_TYPES,
+  expectedContentType?: string
 ) {
   let fileSize = 0;
   let detectedType: string | undefined;
   let probe: Buffer | undefined;
+
+  function typeError(mime: string | undefined): Error | null {
+    if (!mime || !allowedTypes.includes(mime)) {
+      return new BadRequestError(`Somente ${allowedTypes.join(", ")} sao permitidos`);
+    }
+    if (expectedContentType && mime !== expectedContentType) {
+      return new BadRequestError("Extensao do arquivo nao corresponde ao conteudo");
+    }
+    return null;
+  }
 
   const validator = new Transform({
     transform(chunk: Buffer, _encoding, next) {
@@ -61,11 +73,12 @@ export function createFileValidationTransform(
 
       void fileTypeFromBuffer(probe)
         .then((type) => {
-          if (!type || !allowedTypes.includes(type.mime)) {
-            next(new BadRequestError(`Somente ${allowedTypes.join(", ")} sao permitidos`));
+          const error = typeError(type?.mime);
+          if (error) {
+            next(error);
             return;
           }
-          detectedType = type.mime;
+          detectedType = type!.mime;
           const pending = probe;
           probe = undefined;
           next(null, pending);
@@ -83,11 +96,12 @@ export function createFileValidationTransform(
       }
       void fileTypeFromBuffer(probe)
         .then((type) => {
-          if (!type || !allowedTypes.includes(type.mime)) {
-            next(new BadRequestError(`Somente ${allowedTypes.join(", ")} sao permitidos`));
+          const error = typeError(type?.mime);
+          if (error) {
+            next(error);
             return;
           }
-          detectedType = type.mime;
+          detectedType = type!.mime;
           const pending = probe;
           probe = undefined;
           this.push(pending);
@@ -119,8 +133,12 @@ export class UploadService {
   }
 
   async save(stream: NodeJS.ReadableStream, fileName: string): Promise<UploadedFile> {
-    const { validator, getContentType, getSize } = createFileValidationTransform();
-    const { key, contentType: fallbackContentType } = this.buildKey(fileName);
+    const { key, contentType: expectedContentType } = this.buildKey(fileName);
+    const { validator, getContentType, getSize } = createFileValidationTransform(
+      MAX_BYTES_VIDEO,
+      ALLOWED_VIDEO_TYPES,
+      expectedContentType
+    );
 
     let etag = "";
     let size = 0;
@@ -138,7 +156,7 @@ export class UploadService {
           Bucket: this.bucket,
           Key: key,
           Body: validator,
-          ContentType: fallbackContentType,
+          ContentType: expectedContentType,
         },
         queueSize: 4,
         partSize: 5 * 1024 * 1024,
@@ -161,7 +179,7 @@ export class UploadService {
           Bucket: this.bucket,
           Key: key,
           Body: body,
-          ContentType: getContentType() ?? fallbackContentType,
+          ContentType: getContentType() ?? expectedContentType,
         })
       );
       etag = result.ETag ?? "";
@@ -172,7 +190,7 @@ export class UploadService {
       key,
       etag: etag.replace(/^"|"$/g, ""),
       size,
-      contentType: getContentType() ?? fallbackContentType,
+      contentType: getContentType() ?? expectedContentType,
       // O probe de duracao (ffprobe) saiu do caminho de upload; o cliente
       // informa `seconds` ao criar a aula. Ver docs/backend-contract.md.
       seconds: 0,
@@ -196,7 +214,12 @@ export class UploadService {
     }
   }
 
-  async streamingVideo(key: string, req: Request, res: Response, mimeType = "video"): Promise<void> {
+  async streamingVideo(
+    key: string,
+    req: Request,
+    res: Response,
+    mimeType = "video"
+  ): Promise<void> {
     if (!(await this.fileExist(key))) {
       throw new BadRequestError("Arquivo de video nao encontrado no servidor.");
     }

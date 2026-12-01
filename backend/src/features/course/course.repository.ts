@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { logRepositoryError } from "../../shared/logging/log-repository-error";
 import { DataBase } from "../../db";
 import { courses } from "../../db/schema";
 import { coursesStats, coursesUserProgress } from "../../db/schema/views.schema";
@@ -18,7 +19,7 @@ export class CourseRepository {
         .from(courses)
         .all();
     } catch (error) {
-      console.error("Error ao encontrar cursos", error);
+      logRepositoryError("Error ao encontrar cursos", error);
       throw error;
     }
   }
@@ -33,7 +34,7 @@ export class CourseRepository {
         .orderBy(asc(coursesUserProgress.created))
         .all();
     } catch (error) {
-      console.error("Error ao encontrar cursos", error);
+      logRepositoryError("Error ao encontrar cursos", error);
       throw error;
     }
   }
@@ -46,7 +47,7 @@ export class CourseRepository {
         .where(eq(coursesStats.slug, courseSlug))
         .get();
     } catch (error) {
-      console.error("Error ao encontrar curso pelo slug", error);
+      logRepositoryError("Error ao encontrar curso pelo slug", error);
       throw error;
     }
   }
@@ -55,7 +56,7 @@ export class CourseRepository {
     try {
       return this.db.connection.select().from(courses).where(eq(courses.slug, courseSlug)).get();
     } catch (error) {
-      console.error("Error ao encontrar curso pelo slug", error);
+      logRepositoryError("Error ao encontrar curso pelo slug", error);
       throw error;
     }
   }
@@ -64,7 +65,7 @@ export class CourseRepository {
     try {
       return this.db.connection.insert(courses).values(courseData).onConflictDoNothing().run();
     } catch (error) {
-      console.error("Não foi possivel inserir um novo curso", error);
+      logRepositoryError("Não foi possivel inserir um novo curso", error);
       throw error;
     }
   }
@@ -73,7 +74,7 @@ export class CourseRepository {
     try {
       this.db.connection.update(courses).set(courseData).where(eq(courses.slug, courseSlug)).run();
     } catch (error) {
-      console.error("Não foi possivel atualizar o curso", error);
+      logRepositoryError("Não foi possivel atualizar o curso", error);
       throw error;
     }
   }
@@ -82,7 +83,7 @@ export class CourseRepository {
     try {
       this.db.connection.delete(courses).where(eq(courses.slug, courseSlug)).run();
     } catch (error) {
-      console.error("Não foi possivel deletar o curso", error);
+      logRepositoryError("Não foi possivel deletar o curso", error);
       throw error;
     }
   }

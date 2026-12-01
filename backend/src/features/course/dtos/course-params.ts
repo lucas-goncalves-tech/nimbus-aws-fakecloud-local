@@ -6,4 +6,3 @@ export const courseSlugParamsRequest = z.object({
 });
 
 export type CourseSlugParamsRequest = z.infer<typeof courseSlugParamsRequest>;
-

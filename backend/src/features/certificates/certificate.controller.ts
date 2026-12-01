@@ -14,7 +14,10 @@ export class CertificatesController {
 
   findCertificateById = async (req: Request, res: Response) => {
     const { certificateId } = req.params as CertificateIdParamsRequest;
-    const certificate = await this.certificatesService.findCertificateById(certificateId);
+    const certificate = await this.certificatesService.findCertificateById(
+      certificateId,
+      req.session!.userId
+    );
 
     const pdf = generateCertificatePdf(certificate);
 

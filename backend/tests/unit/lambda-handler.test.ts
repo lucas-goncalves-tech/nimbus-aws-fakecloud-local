@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  AlreadyProcessedError,
-  type FileRecordRepository,
-} from "../../lambda/repository";
+import type { FileRecordRepository } from "../../lambda/repository";
 import { createHandler } from "../../lambda/index";
 
 const body = JSON.stringify({
@@ -41,7 +38,7 @@ describe("handler da Lambda", () => {
 
   it("trata entrega duplicada como sucesso (idempotencia)", async () => {
     const repository: FileRecordRepository = {
-      markProcessed: vi.fn().mockRejectedValue(new AlreadyProcessedError()),
+      markProcessed: vi.fn().mockResolvedValue("already_processed"),
     };
     const result = await createHandler(repository)({ Records: [record("m1")] });
     expect(result.batchItemFailures).toEqual([]);

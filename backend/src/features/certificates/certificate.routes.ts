@@ -37,6 +37,7 @@ export class CertificatesRoutes {
     );
     this.router.get(
       "/:certificateId",
+      this.validateSessionMiddleware.validateSession,
       validateMiddleware({ params: certificateIdParamsRequest }),
       this.controller.findCertificateById
     );
