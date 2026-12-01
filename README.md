@@ -1,6 +1,6 @@
 # Nimbus
 
-Projeto de estudo de infraestrutura como código **100% local**: Terraform contra o **FakeCloud** (emulador de AWS), com segurança, ambientes separados e pipeline de CI/CD. O **backend será adicionado depois** em `backend/`, seguindo o contrato definido na Issue 013.
+Projeto de estudo de infraestrutura como código **100% local**: Terraform contra o **FakeCloud** (emulador de AWS), com segurança, ambientes separados e pipeline de CI/CD. O **backend já está implementado** em `backend/` (API em `backend/src/` e Lambda em `backend/lambda/`), seguindo o contrato documentado na Issue 013 e em `docs/backend-contract.md`.
 
 ## Objetivo
 
@@ -27,17 +27,24 @@ O FakeCloud é um emulador. Pelo que a documentação indica, ele aceita a confi
 nimbus/
 ├── README.md
 ├── issue/            # Issues numeradas (template padrão)
-├── infra/
+├── infra/            # a criar nas Issues 001–013
 │   ├── modules/      # network, security-groups, iam, storage, database, messaging, compute
 │   └── envs/
 │       ├── dev/
 │       └── prod/
-├── backend/          # será adicionado depois (lambda/ e app/)
-├── tests/            # integração e segurança
-├── docs/
+├── backend/          # já implementado: src/ (API), lambda/, tests/, Dockerfile
+├── tests/            # integração e segurança (fora de backend/, a criar nas Issues)
+├── docs/             # inclui backend-contract.md (já escrito)
 ├── scripts/
 └── Makefile
 ```
+
+## Estado atual
+
+- **Backend pronto**: API Express/TypeScript, Lambda consumidora, contrato de evento, SQLite do LMS, Dockerfile/compose, documentação e testes unitários. Build, lint, Prettier e testes unitários passam; o teste de integração depende do FakeCloud.
+- **Infra pendente**: `infra/`, `tests/` (fora de `backend/`), `scripts/`, `Makefile`, o compose do FakeCloud e os workflows de CI são entregas das Issues 001–016.
+- O contrato em `docs/backend-contract.md` já descreve variáveis, endpoints, mensagem SQS, registro no DynamoDB, autenticação e formato de erro. O backend publica na SQS diretamente (alternativa prevista na Issue 013), sem depender de notificação nativa do S3.
+- Sem FakeCloud rodando, `/health` responde `200` e `/ready` responde `503` com `checks` indicando S3/SQS/DynamoDB indisponíveis — isso é esperado até as Issues 009–013.
 
 ## Ordem das Issues
 
@@ -55,12 +62,14 @@ nimbus/
 | 010 | [Tabela DynamoDB](issue/010-tabela-dynamodb.md) |
 | 011 | [Fila SQS com Dead Letter Queue](issue/011-fila-sqs-com-dead-letter-queue.md) |
 | 012 | [Função Lambda consumidora (SQS → DynamoDB)](issue/012-funcao-lambda-consumidora-sqs-dynamodb.md) |
-| 013 | [Fluxo S3 → SQS → Lambda e contrato para o backend](issue/013-fluxo-s3-sqs-lambda-e-contrato-para-o-backend.md) |
+| 013 | [Fluxo S3 → SQS → Lambda e integração com o backend](issue/013-fluxo-s3-sqs-lambda-e-contrato-para-o-backend.md) |
 | 014 | [Testes de segurança e análise estática](issue/014-testes-de-seguranca-e-analise-estatica.md) |
 | 015 | [CI/CD com GitHub Actions](issue/015-ci-cd-com-github-actions.md) |
+| 016 | [Teardown e recriação segura dos ambientes](issue/016-teardown-e-recreacao-segura.md) |
 
 ## Como trabalhar com as Issues
 
+0. O backend já existe e serve de referência para as Issues de infra; não recrie `backend/`. Os itens marcados como pendentes nas Issues são de infraestrutura, validação no FakeCloud ou documentação fora do backend.
 1. Siga a ordem numérica; cada Issue lista seus pré-requisitos.
 2. Trabalhe pelas Tarefas: elas dizem o que construir, não como. Pesquise e decida os detalhes.
 3. A verificação fica toda na Definition of Done: só encerre a Issue quando ela estiver completa.

@@ -1,5 +1,7 @@
 # [012] Função Lambda consumidora (SQS → DynamoDB)
 
+> **Estado atual:** o handler, o schema do evento, a idempotência e os testes unitários já estão em `backend/lambda/` e `backend/tests/`. Falta empacotar/publicar a Lambda via Terraform (módulo `modules/compute`) e validar o comportamento contra o FakeCloud. O teste de integração existente cobre S3 → SQS → Lambda, mas ainda não o upload pela API.
+
 ## Objetivo
 
 Ao concluir esta Issue, deverá ser possível:
@@ -21,13 +23,13 @@ Ao concluir esta Issue, deverá ser possível:
 
 ### 1. Preparação
 
-- [ ] Escolher o runtime suportado pelo FakeCloud e criar `backend/lambda/`.
-- [ ] Definir o contrato JSON da mensagem: campos obrigatórios, tipos, tamanho máximo e um identificador único que sirva de chave de idempotência.
+- [ ] Confirmar o runtime suportado pelo FakeCloud para o handler já escrito em `backend/lambda/`.
+- [ ] Validar o contrato JSON da mensagem já definido em `backend/src/features/files/file-event.dto.ts`: campos obrigatórios, tipos, tamanho máximo (500 MB) e `fileId` como chave de idempotência.
 
 ### 2. Implementação
 
-- [ ] Escrever o handler: lê o lote de mensagens, valida cada payload contra o contrato, grava no DynamoDB sem duplicar (usando o identificador único) e sinaliza à SQS quais mensagens falharam.
-- [ ] Rejeitar payloads acima do tamanho máximo ou fora do schema antes de gravar.
+- [ ] Validar no FakeCloud o handler de `backend/lambda/index.ts`: lê o lote, valida cada payload, grava no DynamoDB sem duplicar (usando `fileId`) e sinaliza falhas parciais à SQS.
+- [ ] Confirmar a rejeição de payloads acima de 500 MB ou fora do schema antes de gravar (limite já implementado no schema).
 - [ ] Empacotar o código e criar a Lambda via Terraform.
 - [ ] Criar o event source mapping ligando a fila à Lambda, com tamanho de lote e relatório de falhas parciais definidos.
 - [ ] Definir timeout da Lambda menor que o visibility timeout da fila (Issue 011).
@@ -43,16 +45,16 @@ Ao concluir esta Issue, deverá ser possível:
 
 ### 4. Testes e automação
 
-- [ ] Escrever testes unitários do handler cobrindo: payload válido, payload inválido, payload acima do limite e mensagem repetida.
-- [ ] Escrever um teste de integração: mensagem na fila gera item na tabela.
+- [ ] Conferir os testes unitários já presentes em `backend/tests/unit/` (payload válido, inválido, acima do limite e mensagem repetida) e estender se faltar algum caso.
+- [ ] Executar e, se necessário, ampliar o teste de integração `backend/tests/integration/flow.test.ts`: mensagem na fila gera item na tabela; hoje ele não exerce o upload feito pela API.
 
 ## Entrega
 
 Artefatos que deverão existir ao final da Issue:
 
-- `backend/lambda/`
-- `modules/compute`
-- Testes unitários e de integração
+- `backend/lambda/` (já presente; validar e empacotar)
+- `modules/compute` (a criar)
+- Testes unitários e de integração (já presentes; executar contra o FakeCloud)
 
 ## Definition of Done
 

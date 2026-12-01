@@ -14,7 +14,7 @@ Ao concluir esta Issue, deverá ser possível:
 - Não-objetivo: MFA, SSO, STS/OIDC e credenciais temporárias de identidade humana, pois não há AWS real nem identidade humana na nuvem.
 - Limitação: o FakeCloud pode não avaliar policies como a AWS real. Os testes validam a configuração, não o bloqueio; não haverá validação em AWS real.
 - Decisão: policies escritas com `aws_iam_policy_document` e ARNs específicos. Esta Issue entrega a base; as Issues 009 a 012 adicionam os statements de recurso.
-- A role do backend será definida na Issue 013, quando o contrato do backend existir.
+- A role do backend ainda será definida na Issue 013; o contrato do backend já existe em `docs/backend-contract.md` e o código em `backend/`.
 
 ## Pré-requisitos
 

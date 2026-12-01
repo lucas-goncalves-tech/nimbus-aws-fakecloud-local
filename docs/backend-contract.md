@@ -2,6 +2,8 @@
 
 Este documento é o contrato entre o backend em `backend/` e os recursos criados pelo Terraform no FakeCloud. **Não há uso de AWS real.**
 
+> **Estado atual:** o backend já está implementado e segue este contrato — API em `backend/src/`, consumidor SQS em `backend/lambda/`, testes em `backend/tests/` e documentação de execução em `backend/README.md`. A infra descrita abaixo ainda será criada nas Issues 009–013; até lá, `/ready` reporta `503` e o teste de integração não pode rodar.
+
 ## Variáveis de ambiente
 
 O backend valida na inicialização que `AWS_ENDPOINT_URL` aponta para host local (`localhost`, `127.0.0.1`; `fakecloud`/`host.docker.internal` apenas em dev/test). Qualquer outro host falha em startup.
@@ -17,7 +19,7 @@ O backend valida na inicialização que `AWS_ENDPOINT_URL` aponta para host loca
 | `SQS_QUEUE_URL` | **sim** | URL da fila principal (com DLQ configurada na infra) |
 | `DYNAMODB_TABLE` | **sim** | Tabela de registros de processamento |
 | `S3_KEY_PREFIX` | não (`uploads`) | Prefixo dos objetos |
-| `S3_USE_MULTIPART` | não (`true`) | `false` usa `PutObject` simples |
+| `S3_USE_MULTIPART` | não (`false`) | Padrão é `PutObject` simples; `true` exige suporte do emulador a multipart |
 | `PEPPER`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DB_FILE_NAME` | **sim** | Domínio LMS (SQLite local) |
 
 Valores de exemplo estão em `backend/.env.example`. Nenhum valor real deve ser versionado.
@@ -96,7 +98,7 @@ error?      = motivo curto da falha (sem dados sensíveis)
 - `curl http://localhost:3333/health` → 200.
 - `curl http://localhost:3333/ready` → 200 com `checks.s3`, `checks.sqs`, `checks.dynamodb` = `ok`.
 - Upload de um vídeo pequeno cria objeto no bucket, mensagem na fila e item `PROCESSED` na tabela.
-- `npm run test:integration` cobre o fluxo ponta a ponta; `npm run cleanup` remove os artefatos de teste.
+- `npm run test:integration` cobre o fluxo ponta a ponta S3 → SQS → Lambda (o upload pela API ainda não é exercitado); `npm run cleanup` remove os artefatos de teste. Ambos exigem o FakeCloud com os recursos já criados.
 
 ## Limitações aceitas
 
